@@ -16,9 +16,9 @@ The integration uses Home Assistant's built-in MQTT integration and the approved
 
 ## Firmware and OTA
 
-Released firmware binaries and the ESPHome HTTP OTA manifest will be published through [GitHub Pages](https://akoshelnik.github.io/Zanussi-Oven-Firmware/) after the OTA update path and release pipeline have passed validation.
+Signed ESP32-C3 firmware binaries and the ESPHome HTTP OTA manifest are published through [GitHub Pages](https://akoshelnik.github.io/Zanussi-Oven-Firmware/) only after the release pipeline verifies the RSA-3072 signature and artifact metadata. The device validates the signed application and rejects OTA downgrades.
 
-The public repository contains distribution artifacts only. Development source, Android source, tests, secrets, and development workflows remain in the private source repository.
+The public repository contains distribution artifacts only. Development source, Android source, tests, signing keys, and development workflows remain in the private source repository.
 
 ## Status
 

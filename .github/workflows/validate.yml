@@ -64,6 +64,31 @@ jobs:
               and not name.startswith(".github/workflows/")
           ]
           assert not forbidden, f"Unexpected source/build files in distribution: {forbidden}"
+          firmware_manifest = Path("site/firmware/manifest.json")
+          if firmware_manifest.exists():
+              import hashlib
+              ota_manifest = json.loads(firmware_manifest.read_text(encoding="utf-8"))
+              assert ota_manifest.get("schema_version") == 1
+              assert isinstance(ota_manifest.get("version"), str)
+              assert isinstance(ota_manifest.get("builds"), list) and ota_manifest["builds"]
+              for build in ota_manifest["builds"]:
+                  assert build.get("chipFamily") == "ESP32-C3"
+                  assert build.get("target") == "esp32-c3-devkitm-1"
+                  ota = build.get("ota")
+                  assert isinstance(ota, dict)
+                  filename = ota.get("path")
+                  assert isinstance(filename, str) and Path(filename).name == filename
+                  assert filename.endswith(".ota.bin")
+                  artifact = Path("site/firmware") / filename
+                  assert artifact.is_file(), f"Missing OTA artifact: {filename}"
+                  data = artifact.read_bytes()
+                  assert len(data) == ota.get("size"), f"Size mismatch: {filename}"
+                  assert hashlib.md5(data).hexdigest() == ota.get("md5"), f"MD5 mismatch: {filename}"
+                  assert hashlib.sha256(data).hexdigest() == ota.get("sha256"), f"SHA-256 mismatch: {filename}"
+              print("Signed OTA manifest and artifact metadata checks passed.")
+          else:
+              print("No OTA release is published yet; manifest checks are deferred.")
+
           print("Public metadata and distribution allowlist checks passed.")
           PY
           python -m compileall -q custom_components/zanussi_oven
