@@ -1,6 +1,6 @@
 {
   "domain": "zanussi_oven",
-  "name": "Zanussi Oven",
+  "name": "Zanussi Oven (Unofficial)",
   "codeowners": ["@akoshelnik"],
   "config_flow": true,
   "dependencies": ["mqtt"],
