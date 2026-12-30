@@ -37,7 +37,12 @@ jobs:
           assert manifest["documentation"].startswith(
               "https://github.com/akoshelnik/Zanussi-Oven-Firmware/"
           )
-          assert hacs["name"] == "Zanussi Oven"
+          assert hacs["name"] == "Zanussi Oven (Unofficial)"
+          assert manifest["name"] == "Zanussi Oven (Unofficial)"
+          strings = json.loads(Path("custom_components/zanussi_oven/strings.json").read_text())
+          setup = strings["config"]["step"]["user"]
+          assert "Unofficial" in setup["title"]
+          assert "not affiliated" in setup["description"].lower()
 
           required = {
               "__init__.py", "button.py", "config_flow.py", "const.py",
