@@ -1,0 +1,14 @@
+{
+  "config": {
+    "step": {
+      "user": {
+        "title": "Connect Zanussi Oven",
+        "description": "The Home Assistant MQTT integration must already be configured and connected to the same broker as the oven.",
+        "data": {"name": "Device name"}
+      }
+    },
+    "abort": {
+      "already_configured": "The Home Assistant principal for this oven is already configured."
+    }
+  }
+}
