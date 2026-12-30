@@ -1,0 +1,64 @@
+name: Validate public distribution
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+    branches: [main]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  validate:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+      - name: Set up Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.13"
+      - name: Validate metadata and integration package
+        shell: bash
+        run: |
+          set -euo pipefail
+          python - <<'PY'
+          import json
+          from pathlib import Path
+
+          hacs = json.loads(Path("hacs.json").read_text())
+          manifest = json.loads(Path("custom_components/zanussi_oven/manifest.json").read_text())
+
+          assert manifest["domain"] == "zanussi_oven"
+          assert manifest["version"]
+          assert "mqtt" in manifest["dependencies"]
+          assert manifest["documentation"].startswith(
+              "https://github.com/akoshelnik/Zanussi-Oven-Firmware/"
+          )
+          assert hacs["name"] == "Zanussi Oven"
+
+          required = {
+              "__init__.py", "button.py", "config_flow.py", "const.py",
+              "coordinator.py", "manifest.json", "number.py", "protocol.py",
+              "select.py", "sensor.py", "strings.json",
+          }
+          package = Path("custom_components/zanussi_oven")
+          actual = {p.name for p in package.iterdir() if p.is_file()}
+          missing = required - actual
+          assert not missing, f"Missing integration files: {sorted(missing)}"
+
+          forbidden_suffixes = {".yaml", ".yml", ".cpp", ".h", ".apk", ".aab"}
+          tracked = __import__("subprocess").check_output(
+              ["git", "ls-files"], text=True
+          ).splitlines()
+          forbidden = [
+              name for name in tracked
+              if Path(name).suffix.lower() in forbidden_suffixes
+              and not name.startswith(".github/workflows/")
+          ]
+          assert not forbidden, f"Unexpected source/build files in distribution: {forbidden}"
+          print("Public metadata and distribution allowlist checks passed.")
+          PY
+          python -m compileall -q custom_components/zanussi_oven
