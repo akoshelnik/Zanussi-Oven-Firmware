@@ -4,13 +4,15 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>Zanussi Oven — Firmware updates</title>
-  <meta name="description" content="Official Zanussi Oven firmware distribution and update metadata.">
+  <meta name="description" content="Independent, unofficial community project for compatible Zanussi oven automation software.">
   <style>
     :root { color-scheme: dark; font: 16px/1.6 system-ui, sans-serif; background: #17191d; color: #f2f3f5; }
     body { max-width: 760px; margin: 10vh auto; padding: 0 24px; }
     main { background: #22262c; border: 1px solid #555d68; border-radius: 12px; padding: 28px; }
     h1 { color: #ffbd45; line-height: 1.2; }
     p { color: #d3d7dd; }
+    .notice { border: 1px solid #d99a32; border-left: 5px solid #ffbd45; border-radius: 8px; padding: 14px 16px; background: #30291e; color: #fff0d0; }
+    .notice strong { color: #ffcb68; }
     a { color: #ffcb68; }
     code { color: #fff; }
   </style>
@@ -18,7 +20,8 @@
 <body>
   <main>
     <h1>Zanussi Oven</h1>
-    <p>This site is reserved for official ESP32-C3 firmware releases and the HTTP OTA manifest.</p>
+    <p class="notice"><strong>UNOFFICIAL INDEPENDENT COMMUNITY PROJECT</strong><br>Not affiliated with, endorsed by, sponsored by, or officially supported by Zanussi or Electrolux Group. Their names and trademarks belong to their respective owners and are used only to identify compatible products.</p>
+    <p>This site is reserved for independently developed ESP32-C3 firmware releases and the HTTP OTA manifest.</p>
     <p>Firmware update publication is not enabled yet. The update manifest will appear here only after the authenticated MQTT update command, ESPHome HTTP OTA flow, and release checks are implemented and verified.</p>
     <p><a href="https://github.com/akoshelnik/Zanussi-Oven-Firmware">Distribution repository</a> · <a href="https://github.com/akoshelnik/Zanussi-Oven-Firmware/blob/main/home_assistant/README.md">Home Assistant installation</a></p>
   </main>
