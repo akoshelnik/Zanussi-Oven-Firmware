@@ -1,5 +1,9 @@
 # Zanussi Oven
 
+> **UNOFFICIAL INDEPENDENT COMMUNITY PROJECT — NOT AFFILIATED WITH ZANUSSI OR ELECTROLUX GROUP**
+>
+> Zanussi Oven is independently designed and developed software. It is not affiliated with, endorsed by, sponsored by, or officially supported by Zanussi or Electrolux Group. The Zanussi and Electrolux names and trademarks belong to their respective owners and are used only to identify compatible products. This project is provided independently, without warranty or support from the trademark owners.
+
 Public distribution repository for the **Zanussi Oven Home Assistant integration** and released ESP32-C3 firmware.
 
 ## Home Assistant integration
