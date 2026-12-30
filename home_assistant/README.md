@@ -1,5 +1,9 @@
 # Zanussi Oven — Home Assistant integration
 
+> **UNOFFICIAL INDEPENDENT COMMUNITY PROJECT — NOT AFFILIATED WITH ZANUSSI OR ELECTROLUX GROUP**
+>
+> Zanussi Oven is independently designed and developed software. It is not affiliated with, endorsed by, sponsored by, or officially supported by Zanussi or Electrolux Group. The Zanussi and Electrolux names and trademarks belong to their respective owners and are used only to identify compatible products. This project is provided independently, without warranty or support from the trademark owners.
+
 The integration uses Home Assistant's built-in MQTT integration and the approved MQTT v1 contract. No broker credentials are copied into this integration and no YAML package is required.
 
 ## Install on Home Assistant OS
