@@ -22,7 +22,7 @@
     <h1>Zanussi Oven</h1>
     <p class="notice"><strong>UNOFFICIAL INDEPENDENT COMMUNITY PROJECT</strong><br>Not affiliated with, endorsed by, sponsored by, or officially supported by Zanussi or Electrolux Group. Their names and trademarks belong to their respective owners and are used only to identify compatible products.</p>
     <p>This site hosts independently developed ESP32-C3 firmware releases and the HTTP OTA manifest.</p>
-    <p>Published firmware releases are signed with the ESP-IDF Secure Boot V2 RSA-3072 image-signing scheme. Compatible firmware verifies the image signature and enforces OTA downgrade protection. A manifest identifies the exact ESP32-C3 build target; the image signature is the authenticity boundary.</p>
+    <p>Published OTA and factory firmware releases are signed with the ESP-IDF Secure Boot V2 RSA-3072 image-signing scheme. The factory image includes the signed application and the bootloader configuration required for rollback. Compatible firmware verifies OTA image signatures and enforces downgrade protection. A manifest identifies the exact ESP32-C3 build target; the image signature is the authenticity boundary.</p>
     <p>Firmware files and the update manifest appear under <code>/firmware/</code> only after the release pipeline has verified the signature and file metadata. No development source or signing key is published.</p>
     <p><a href="https://github.com/akoshelnik/Zanussi-Oven-Firmware">Distribution repository</a> · <a href="https://github.com/akoshelnik/Zanussi-Oven-Firmware/blob/main/home_assistant/README.md">Home Assistant installation</a></p>
   </main>

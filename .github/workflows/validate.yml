@@ -54,7 +54,7 @@ jobs:
           missing = required - actual
           assert not missing, f"Missing integration files: {sorted(missing)}"
 
-          forbidden_suffixes = {".yaml", ".yml", ".cpp", ".h", ".apk", ".aab"}
+          forbidden_suffixes = {".yaml", ".yml", ".cpp", ".h", ".apk", ".aab", ".pem", ".key", ".p12", ".pfx"}
           tracked = __import__("subprocess").check_output(
               ["git", "ls-files"], text=True
           ).splitlines()
@@ -85,7 +85,17 @@ jobs:
                   assert len(data) == ota.get("size"), f"Size mismatch: {filename}"
                   assert hashlib.md5(data).hexdigest() == ota.get("md5"), f"MD5 mismatch: {filename}"
                   assert hashlib.sha256(data).hexdigest() == ota.get("sha256"), f"SHA-256 mismatch: {filename}"
-              print("Signed OTA manifest and artifact metadata checks passed.")
+                  factory = build.get("factory")
+                  assert isinstance(factory, dict), "Missing signed factory image metadata"
+                  factory_filename = factory.get("path")
+                  assert isinstance(factory_filename, str) and Path(factory_filename).name == factory_filename
+                  assert factory_filename.endswith(".factory.bin")
+                  factory_artifact = Path("site/firmware") / factory_filename
+                  assert factory_artifact.is_file(), f"Missing factory artifact: {factory_filename}"
+                  factory_data = factory_artifact.read_bytes()
+                  assert len(factory_data) == factory.get("size"), f"Factory size mismatch: {factory_filename}"
+                  assert hashlib.sha256(factory_data).hexdigest() == factory.get("sha256"), f"Factory SHA-256 mismatch: {factory_filename}"
+              print("Signed OTA and factory manifest/artifact checks passed.")
           else:
               print("No OTA release is published yet; manifest checks are deferred.")
 
