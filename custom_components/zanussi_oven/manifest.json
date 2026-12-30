@@ -1,0 +1,11 @@
+{
+  "domain": "zanussi_oven",
+  "name": "Zanussi Oven",
+  "codeowners": ["@akoshelnik"],
+  "config_flow": true,
+  "dependencies": ["mqtt"],
+  "documentation": "https://github.com/akoshelnik/Zanussi-Oven-Firmware/blob/main/home_assistant/README.md",
+  "iot_class": "local_push",
+  "requirements": [],
+  "version": "0.1.0"
+}
