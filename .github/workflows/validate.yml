@@ -86,11 +86,7 @@ jobs:
                   assert hashlib.md5(data).hexdigest() == ota.get("md5"), f"MD5 mismatch: {filename}"
                   assert hashlib.sha256(data).hexdigest() == ota.get("sha256"), f"SHA-256 mismatch: {filename}"
                   factory = build.get("factory")
-                  package = Path("custom_components/zanussi_oven")
-              assert (package / "update.py").is_file(), "Published OTA release requires the Home Assistant update platform"
-              constants = (package / "const.py").read_text(encoding="utf-8")
-              assert '"update"' in constants, "Home Assistant update platform is not registered"
-              assert isinstance(factory, dict), "Missing signed factory image metadata"
+                  assert isinstance(factory, dict), "Missing signed factory image metadata"
                   factory_filename = factory.get("path")
                   assert isinstance(factory_filename, str) and Path(factory_filename).name == factory_filename
                   assert factory_filename.endswith(".factory.bin")
@@ -99,6 +95,10 @@ jobs:
                   factory_data = factory_artifact.read_bytes()
                   assert len(factory_data) == factory.get("size"), f"Factory size mismatch: {factory_filename}"
                   assert hashlib.sha256(factory_data).hexdigest() == factory.get("sha256"), f"Factory SHA-256 mismatch: {factory_filename}"
+              package = Path("custom_components/zanussi_oven")
+              assert (package / "update.py").is_file(), "Published OTA release requires the Home Assistant update platform"
+              constants = (package / "const.py").read_text(encoding="utf-8")
+              assert '"update"' in constants, "Home Assistant update platform is not registered"
               print("Signed OTA and factory manifest/artifact checks passed.")
           else:
               print("No OTA release is published yet; manifest checks are deferred.")
