@@ -1,0 +1,23 @@
+{
+  "schema_version": 1,
+  "version": "1.0.1",
+  "builds": [
+    {
+      "chipFamily": "ESP32-C3",
+      "target": "esp32-c3-devkitm-1",
+      "ota": {
+        "path": "zanussi-oven-1.0.1-esp32-c3-devkitm-1.ota.bin",
+        "md5": "41f091cdb7d7ff57c805fff289c79b70",
+        "sha256": "5d0eca227b3866376eb294962ebcaf801603bea6a1cf5ea8a1b1dcf5dc20b995",
+        "size": 1642496,
+        "summary": "Signed Zanussi Oven firmware release",
+        "release_url": "https://github.com/akoshelnik/Zanussi-Oven-Firmware/tree/main/site/firmware"
+      },
+      "factory": {
+        "path": "zanussi-oven-1.0.1-esp32-c3-devkitm-1.factory.bin",
+        "sha256": "f248db29f3db7e89df44166dee5a839472b01a20467a96c6ab6a172b6357559c",
+        "size": 1708032
+      }
+    }
+  ]
+}

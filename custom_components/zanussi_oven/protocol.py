@@ -65,7 +65,7 @@ def make_command(
     """Build one non-retained MQTT v1 command with a fresh UUIDv4."""
     if sequence < 1 or authorization_epoch < 1 or not session_id:
         raise ValueError("A positive sequence, authorization epoch and session are required")
-    if command not in {"set_program", "start", "stop", "reset_error", "revoke_device"}:
+    if command not in {"set_program", "start", "stop", "reset_error", "revoke_device", "install_update"}:
         raise ValueError("Unsupported command")
     args = dict(arguments or {})
     if command == "set_program":

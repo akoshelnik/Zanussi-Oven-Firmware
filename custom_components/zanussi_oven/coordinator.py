@@ -15,8 +15,10 @@ from .const import (
     DOMAIN,
     HA_PRINCIPAL_UUID,
     SUBSCRIBE_TOPICS,
+    TOPIC_FIRMWARE_UPDATE,
     TOPIC_COMMAND,
     TOPIC_COMMAND_LOOKUP,
+    TOPIC_REGISTRATION,
 )
 from .protocol import (
     decode_payload,
@@ -42,6 +44,7 @@ class OvenCoordinator(DataUpdateCoordinator[dict[str, Any]]):
             "state": {},
             "trusted_devices": {},
             "diagnostics": {},
+            "firmware_update": {},
             "event": {},
             "command_result": {},
             "registration_result": {},
@@ -56,6 +59,8 @@ class OvenCoordinator(DataUpdateCoordinator[dict[str, Any]]):
         self._command_lock = asyncio.Lock()
         self._result_event = asyncio.Event()
         self._registration_event = asyncio.Event()
+        self._firmware_update_event = asyncio.Event()
+        self._firmware_confirmation_event = asyncio.Event()
 
     async def async_start(self) -> None:
         """Restore sequence state and subscribe to retained device snapshots."""
@@ -125,10 +130,15 @@ class OvenCoordinator(DataUpdateCoordinator[dict[str, Any]]):
                 return
             if topic.endswith("/state"):
                 self.data["state"] = payload
+                self._firmware_confirmation_event.set()
             elif topic.endswith("/trusted_devices"):
                 self.data["trusted_devices"] = payload
             elif topic.endswith("/diagnostics"):
                 self.data["diagnostics"] = payload
+            elif topic == TOPIC_FIRMWARE_UPDATE:
+                self.data["firmware_update"] = payload
+                self._firmware_update_event.set()
+                self._firmware_confirmation_event.set()
             elif topic.endswith("/command/result"):
                 self.data["command_result"] = payload
                 self._result_event.set()
@@ -172,7 +182,7 @@ class OvenCoordinator(DataUpdateCoordinator[dict[str, Any]]):
 
     async def async_command(
         self, command: str, arguments: dict[str, Any] | None = None
-    ) -> None:
+    ) -> str:
         """Send one command; reconcile prior request through read-only lookup first."""
         async with self._command_lock:
             if self.data.get("availability") != "online":
@@ -226,7 +236,87 @@ class OvenCoordinator(DataUpdateCoordinator[dict[str, Any]]):
                 retain=False,
             )
             await self._wait_for_result(payload["request_id"], authorization_epoch)
+            return payload["request_id"]
 
+    async def async_wait_for_firmware_status(
+        self,
+        status: str,
+        request_id: str,
+        expected_version: str,
+        timeout: float = 20,
+    ) -> None:
+        """Wait for a firmware-update state correlated to this command request."""
+        deadline = asyncio.get_running_loop().time() + timeout
+        while True:
+            self._firmware_update_event.clear()
+            current = self.data.get("firmware_update", {}).get("status")
+            reported_request_id = self.data.get("firmware_update", {}).get("request_id")
+            installed_version = self.data.get("state", {}).get("firmware_version")
+            if status == "installing" and installed_version == expected_version:
+                return
+            if reported_request_id == request_id:
+                if current == status or (status == "installing" and current == "completed"):
+                    return
+                if current == "failed":
+                    raise HomeAssistantError(
+                        "The oven reported that the firmware update failed to start or complete"
+                    )
+            remaining = deadline - asyncio.get_running_loop().time()
+            if remaining <= 0:
+                raise HomeAssistantError(
+                    f"The oven did not confirm firmware update state: {status}"
+                )
+            try:
+                await asyncio.wait_for(self._firmware_update_event.wait(), timeout=remaining)
+            except TimeoutError as err:
+                raise HomeAssistantError(
+                    f"The oven did not confirm firmware update state: {status}"
+                ) from err
+
+    async def async_wait_for_firmware_version(
+        self,
+        version: str,
+        request_id: str,
+        previous_session_id: str,
+        timeout: float = 180,
+    ) -> None:
+        """Wait for the requested version and identify a confirmed OTA rollback."""
+        deadline = asyncio.get_running_loop().time() + timeout
+        while True:
+            self._firmware_confirmation_event.clear()
+            update = self.data.get("firmware_update", {})
+            if update.get("request_id") == request_id and update.get("status") == "failed":
+                raise HomeAssistantError(
+                    "The oven reported that the firmware update failed"
+                )
+            state = self.data.get("state", {})
+            installed = state.get("firmware_version")
+            if installed == version:
+                return
+            current_session_id = state.get("session_id")
+            if (
+                current_session_id
+                and current_session_id != previous_session_id
+                and installed
+                and update.get("status") == "available"
+                and update.get("latest_version") == version
+            ):
+                raise HomeAssistantError(
+                    f"Firmware update rolled back; the oven restarted with version {installed}"
+                )
+            remaining = deadline - asyncio.get_running_loop().time()
+            if remaining <= 0:
+                raise HomeAssistantError(
+                    f"The oven did not report firmware version {version} after reboot"
+                )
+            try:
+                await asyncio.wait_for(
+                    self._firmware_confirmation_event.wait(), timeout=remaining
+                )
+            except TimeoutError as err:
+                raise HomeAssistantError(
+                    f"The oven did not report firmware version {version} after reboot"
+                ) from err
     async def _reconcile_previous(self) -> None:
         """Resolve the prior request without ever retransmitting its command."""
         request_id = str(self._persistent.get("last_request_id", ""))

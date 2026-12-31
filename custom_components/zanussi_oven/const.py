@@ -10,6 +10,7 @@ TOPIC_STATE = f"{BASE_TOPIC}/state"
 TOPIC_EVENT = f"{BASE_TOPIC}/event"
 TOPIC_TRUSTED_DEVICES = f"{BASE_TOPIC}/trusted_devices"
 TOPIC_DIAGNOSTICS = f"{BASE_TOPIC}/diagnostics"
+TOPIC_FIRMWARE_UPDATE = f"{BASE_TOPIC}/firmware/update"
 TOPIC_COMMAND = f"{BASE_TOPIC}/command"
 TOPIC_COMMAND_RESULT = f"{BASE_TOPIC}/command/result"
 TOPIC_COMMAND_LOOKUP = f"{BASE_TOPIC}/command/lookup"
@@ -21,7 +22,8 @@ SUBSCRIBE_TOPICS = (
     TOPIC_EVENT,
     TOPIC_TRUSTED_DEVICES,
     TOPIC_DIAGNOSTICS,
+    TOPIC_FIRMWARE_UPDATE,
     TOPIC_COMMAND_RESULT,
     TOPIC_REGISTRATION_RESULT,
 )
-PLATFORMS = ("sensor", "button", "number", "select")
+PLATFORMS = ("sensor", "button", "number", "select", "update")

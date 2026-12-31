@@ -4,7 +4,7 @@
 >
 > Zanussi Oven is independently designed and developed software. It is not affiliated with, endorsed by, sponsored by, or officially supported by Zanussi or Electrolux Group. The Zanussi and Electrolux names and trademarks belong to their respective owners and are used only to identify compatible products. This project is provided independently, without warranty or support from the trademark owners.
 
-The integration uses Home Assistant's built-in MQTT integration and the approved MQTT v1 contract. No broker credentials are copied into this integration and no YAML package is required.
+The project now provides a custom Home Assistant integration for the built-in Marketplace. It uses the existing Home Assistant MQTT integration and the approved MQTT v1 contract. No broker credentials are copied into this integration and no YAML package is required.
 
 ## Install on Home Assistant OS
 
@@ -15,6 +15,8 @@ The integration uses Home Assistant's built-in MQTT integration and the approved
 5. Restart Home Assistant when prompted.
 6. Open **Settings → Devices & services → Add integration**, search for **Zanussi Oven**, and complete the short setup form.
 7. The device and its entities appear automatically when the oven publishes its retained MQTT snapshots.
+
+The public distribution repository must remain available to HACS.
 
 ## First registration
 
@@ -45,3 +47,5 @@ Commands are published QoS 1 with `retain: false`. The integration serializes co
 Do **not** run the old `zanussi_oven_package.yaml` command scripts at the same time as this integration. Both use the same fixed Home Assistant principal and therefore must not maintain separate command sequence counters.
 
 Back up the current HA configuration, remove the old package include (and its associated entities/scripts), restart Home Assistant, then install and configure this integration. Keep a copy of the YAML package as a manual rollback option, but do not enable both command producers simultaneously.
+
+The old package remains in the repository for reference during migration.
