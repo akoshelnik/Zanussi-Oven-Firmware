@@ -6,6 +6,10 @@
 
 Public distribution repository for the **Zanussi Oven Home Assistant integration** and released ESP32-C3 firmware.
 
+## Android application
+
+The latest debug-signed Android APK is available from [the public download page](https://akoshelnik.github.io/Zanussi-Oven-Firmware/android/latest.apk). Versioned APKs are retained under [site/android](site/android/). This build is intended for testing and is not a Play Store release.
+
 ## Home Assistant integration
 
 The integration uses Home Assistant's built-in MQTT integration and the approved `zanussi_oven/v1` MQTT contract.
