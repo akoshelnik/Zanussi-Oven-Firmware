@@ -62,6 +62,7 @@ jobs:
               name for name in tracked
               if Path(name).suffix.lower() in forbidden_suffixes
               and not name.startswith(".github/workflows/")
+              and not (name.startswith("site/android/") and Path(name).name.endswith(".apk"))
           ]
           assert not forbidden, f"Unexpected source/build files in distribution: {forbidden}"
           firmware_manifest = Path("site/firmware/manifest.json")
